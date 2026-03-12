@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <header class="flex justify-between items-center mb-10 border-b pb-4">
+        <h1 class="text-3xl font-bold text-slate-800">My Task Universe</h1>
+        <a href="{% url 'todo_create' %}" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 transition">
+            + New Task
+        </a>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {% for todo in todos %}
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="flex justify-between items-start mb-4">
+                <span class="px-2 py-1 text-xs font-semibold rounded
+                    {% if todo.status == 'done' %}bg-green-100 text-green-700
+                    {% elif todo.status == 'in_progress' %}bg-yellow-100 text-yellow-700
+                    {% else %}bg-slate-100 text-slate-700{% endif %}">
+                    {{ todo.get_status_display }}
+                </span>
+                {% if todo.is_public %}
+                <span class="text-xs text-slate-400">Public</span>
+                {% endif %}
+            </div>
+
+            <h2 class="text-xl font-semibold text-slate-900 mb-2">
+              <a class="hover:underline" href="{% url 'todo_detail' todo.pk %}">{{ todo.title }}</a>
+            </h2>
+            <p class="text-slate-600 text-sm mb-4 line-clamp-3">{{ todo.description|default:"—" }}</p>
+
+            <div class="flex items-center justify-between mt-auto pt-4 border-t">
+                <span class="text-xs text-slate-500 italic">Author: {{ todo.owner }}</span>
+                <div class="space-x-2">
+                    <a href="{% url 'todo_update' todo.pk %}" class="text-blue-600 hover:underline text-sm font-medium">Edit</a>
+                    <a href="{% url 'todo_delete' todo.pk %}" class="text-red-600 hover:underline text-sm font-medium">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-20 text-slate-400">
+            <p class="text-xl italic">No tasks found. Time to create some?</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <div class="mt-10 flex items-center justify-center gap-3 text-sm">
+        {% if page_obj.has_previous %}
+          <a class="underline" href="?page={{ page_obj.previous_page_number }}">Prev</a>
+        {% endif %}
+        <span class="text-slate-600">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="underline" href="?page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+      </div>
+    {% endif %}
+</div>
+{% endblock %}

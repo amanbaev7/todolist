@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Task{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-10 max-w-xl">
+  <div class="bg-white border rounded-xl p-6 shadow-sm">
+    <h1 class="text-2xl font-bold mb-3">Delete task?</h1>
+    <p class="text-slate-700 mb-6">
+      You are about to delete: <span class="font-semibold">{{ object.title }}</span>
+    </p>
+
+    <form method="post" class="flex items-center gap-3">
+      {% csrf_token %}
+      <button class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition" type="submit">
+        Yes, delete
+      </button>
+      <a class="underline text-slate-700" href="{% url 'todo_detail' object.pk %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
